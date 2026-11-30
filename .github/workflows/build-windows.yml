@@ -16,13 +16,16 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: Publish single-file EXE
-        working-directory: WindowsServer/WindowsServer
-        run: >
-          dotnet publish -c Release -r win-x64 --self-contained true
-          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
-          -o publish
+        shell: pwsh
+        run: |
+          $proj = Get-ChildItem -Path . -Recurse -Filter BluetoothInternetBridgeServer.csproj | Select-Object -First 1
+          if (-not $proj) { throw "csproj not found" }
+          Write-Host "Building $($proj.FullName)"
+          dotnet publish $proj.FullName -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+            -o "$env:GITHUB_WORKSPACE/publish"
 
       - uses: actions/upload-artifact@v4
         with:
           name: BluetoothInternetBridgeServer
-          path: WindowsServer/WindowsServer/publish/BluetoothInternetBridgeServer.exe
+          path: publish/BluetoothInternetBridgeServer.exe
